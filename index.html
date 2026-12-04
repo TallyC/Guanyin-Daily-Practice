@@ -1,0 +1,284 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbfaf7"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="觀音法門"><link rel="apple-touch-icon" sizes="180x180" href="icon-ripple-c-180.png"><title>觀音定課</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f8f5ec;color:#263c35;font:17px/1.7 system-ui,sans-serif}main{max-width:42rem;margin:auto;padding:2rem 1.25rem 5rem}h1,h2,article{font-family:serif}h1{font-size:2.8rem;letter-spacing:.12em;margin:.5rem 0}button,select,label{font:inherit}button,select{border:1px solid #819087;border-radius:.55rem;padding:.6rem .9rem;background:#fffdf7;color:inherit;margin:.25rem}.primary{background:#325849;color:white}details{border-top:1px solid #bec5b9;padding:.8rem 0}summary{cursor:pointer}a{color:#345d4d}article button{font:inherit;line-height:inherit;border:0;padding:.18em;margin:0;background:transparent;text-align:left}article button[aria-current=true]{background:#e1e9da}article{margin:1rem 0 2rem}header img{width:100%;height:9rem;object-fit:cover;border-radius:1rem}input{max-width:100%}[hidden]{display:none!important}#reader{color:#282d28;font-family:"Songti TC","Noto Serif CJK TC","PMingLiU",serif}#reader .running{display:flex;align-items:center;justify-content:space-between;border-bottom:3px double #7c8276;color:#576252;font:14px/1.6 system-ui,sans-serif;letter-spacing:.07em}#pause,#prev{background:none;border:0;color:#435747}#reader h2{font-size:clamp(29px,7vw,40px);font-weight:600;letter-spacing:.12em;margin:1.8rem 0 .35rem}#position,#rubric{color:#576251;font:14px/1.7 system-ui,sans-serif}#rubric{margin:.6rem 0}#rubric:empty{display:none}#verses{padding:0 .55rem 1rem;margin:2rem 0 .8rem;border-bottom:1px solid #a2a797}#verses p{margin:0 0 .72em}#verses button{font-family:inherit;letter-spacing:.06em;max-width:100%;color:inherit;border-radius:0}#verses button[aria-current=true]{background:none;text-decoration:underline;text-decoration-color:#b89673;text-underline-offset:.3em;text-decoration-thickness:1px}#verses .couplet{display:block;padding-left:.4em;white-space:pre-line}#verses .mantra{display:block;margin:.4em 0}#reader nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}#reader nav button{min-height:44px}#reader details,main>details{color:#536052;font-size:15px}#reader h3{font-size:1em;margin:2em 0 .8em}blockquote{margin:1.3rem 0;border-left:2px solid #947659;padding-left:1rem;font:1.45rem/1.85 "Songti TC","Noto Serif CJK TC",serif}blockquote small{font:14px system-ui,sans-serif;color:#536052}@font-face{font-family:Recitation;src:url(book.woff) format("woff");font-display:swap}body{background-color:#f8f5ed;background-image:url(paper.png);color:#313d35}main{padding-top:1.4rem}#home header{position:relative;padding:1rem 0 1.3rem;border-bottom:1px solid #b8b29d}#home header img{height:8rem;border-radius:0;mix-blend-mode:multiply;opacity:.85;mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 75%,transparent)}#home header small{display:block;letter-spacing:.15em;font-size:.73rem;color:#526656}h1,#reader h2,#verses,#home blockquote{font-family:Recitation,"Songti TC",serif}h1{font-weight:normal;margin:.1em 0 .3em}#reader h2{font-weight:normal;letter-spacing:.14em;margin:1.7rem 0 .65rem}#reader .running{border-bottom:1px solid #a7a997}#reader .running span{font-family:Recitation,serif}#verses{line-height:1.95;margin:1.8rem 0 1rem;padding:0 .25rem 1.3rem}#verses p{margin:.48em 0;letter-spacing:.045em}#verses span{cursor:pointer;border-radius:0}#verses span[aria-current=true]{color:#314f41;text-decoration:underline;text-decoration-color:#bcaa86;text-underline-offset:.32em;text-decoration-thickness:1px}#verses .chant-flow{display:inline;margin:0}#verses .chant-flow:after{content:"　"}#home blockquote{border-color:#af826b}#player iframe{width:100%;border:0;aspect-ratio:16/9}details{border-color:#d3d1c4}button.primary{border-radius:4px;background:#355846}#verses.vertical{writing-mode:vertical-rl;text-orientation:mixed;width:100%;height:clamp(14rem,52svh,32rem);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:0.35rem .75rem .65rem;scrollbar-width:thin}#verses.vertical p{margin:0 .52em}#verses.vertical h3{margin:0 .9em}#verses.vertical span{overflow-wrap:anywhere}
+:root{--brick:#78493e;--stone:#62605b;--ink:#302e2b;--line:#d9d5ce;--porcelain:#fbfaf7}
+body{background:var(--porcelain);color:var(--ink)}
+main{max-width:43rem;padding:1.4rem clamp(1.25rem,5vw,2.75rem) 4rem}
+#home header{padding:0 0 1.2rem;border:0}
+.masthead{position:relative;isolation:isolate;overflow:hidden;background:#eeeae3;border-top:3px solid var(--brick);margin-bottom:1.7rem;padding:2.6rem 1.2rem 2.3rem}
+.masthead h1{position:relative;font-size:clamp(2.35rem,7vw,3.75rem);line-height:1.35;letter-spacing:.15em;color:#493a33;margin:0}
+#art{position:absolute;inset:0 0 0 auto;width:31%;background:linear-gradient(90deg,transparent 0 17%,#d4ccc1 17% 19%,transparent 19% 39%,#c4b6aa 39% 40%,transparent 40%),linear-gradient(155deg,transparent 0 49%,#dfd8cf 49% 70%,#cebab0 70%);opacity:.85}
+#home header label{display:grid;gap:.4rem;color:var(--stone);font-size:.875rem}#lesson{margin:0;padding:.6rem .75rem;background:#fff;border:1px solid #bdb5a9;border-radius:5px;color:var(--ink);font-family:Recitation,serif;font-size:1.15rem}
+#introduction{margin:0;color:var(--stone);font-size:.98rem}
+#home blockquote{padding:.3rem 0 .3rem 1rem;margin:1.1rem 0 1.25rem;border-left:2px solid #a26955;color:var(--ink);font-size:clamp(1.4rem,4.8vw,1.75rem)}
+#home blockquote small,#count,#position,#rubric{color:var(--stone)}#count{font-size:.86rem;margin:.7rem 0 1.5rem}
+button.primary{background:var(--brick);border-color:var(--brick);color:white}#start{width:100%;margin:0;min-height:48px;letter-spacing:.09em}
+details,#reader details,main>details{border-color:var(--line);color:#534e48}summary{min-height:32px;align-content:center}summary::marker{color:#876755}a{color:#714638}
+#reader{color:var(--ink)}#reader .running{border-color:var(--line);color:var(--stone)}#reader h2{color:#493a33}#verses{border-color:var(--line)}#verses span[aria-current=true]{color:var(--ink);text-decoration-color:#a46e58}#pause,#prev{color:#65574f}input{accent-color:var(--brick)}:focus-visible{outline:2px solid #875747;outline-offset:3px}
+@media(min-width:700px){main{padding-top:2.5rem}.masthead{padding:3.4rem 2rem}}
+
+body{background:#f5f1e8}
+main{background:#fcf9f1;max-width:40rem;min-height:100vh;padding-top:0}
+#home .masthead{background:#5b4131;margin:0 calc(-1 * clamp(1.25rem,5vw,2.75rem)) 1.35rem;padding:1.6rem 22% 2rem 0;border:0;display:flex;justify-content:flex-end;align-items:center;min-height:14rem;box-shadow:inset 0 -4px 0 #4c362a}
+#art{inset:0;width:100%;opacity:1;background:linear-gradient(90deg,#2e20161f,transparent 10%,transparent 89%,#261b183b 97%),url(linen.webp);z-index:-1}
+#art:before{content:"";position:absolute;right:6%;top:9%;bottom:9%;width:1px;background:#c1aa8c;box-shadow:1px 0 1px #302119}
+#art i{position:absolute;right:0;width:6.3%;height:2px;background:linear-gradient(#decdb2,#a98b66);box-shadow:0 1px 1px #37281f;transform:rotate(-2deg)}
+#art i:before{content:"";position:absolute;left:-2px;top:-1px;width:4px;height:4px;border-radius:50%;background:#aa9070;box-shadow:0 0 0 1px #483022}
+#art i:nth-child(1){top:10%}#art i:nth-child(2){top:36%}#art i:nth-child(3){top:64%}#art i:nth-child(4){top:90%}
+#home .masthead h1{writing-mode:vertical-rl;background:#f6efdc url(paper.png);padding:.52em .25em .34em;outline:1px solid #ae967a;outline-offset:-5px;border:3px solid #e9ddc6;letter-spacing:.14em;font:normal clamp(2rem,8vw,2.65rem)/1.25 Recitation,serif;letter-spacing:.14em;color:#3f3027;box-shadow:1px 2px 3px #271d1566}
+#home header{padding-bottom:.65rem}#home .masthead:after{content:"";position:absolute;inset:auto 0 0;height:.7rem;background:#fcf9f1;border-radius:75% 45% 0 0 / 100% 90% 0 0}
+#lesson{background:transparent;border-color:#c3b7a7}#home blockquote{color:#483c31;border-color:#a18b6e}#start,button.primary{background:#634635;border-color:#634635}#reader{padding-top:1.3rem}#reader h2{color:#40362d}#verses span[aria-current=true]{text-decoration-color:#a68d70}
+@media(min-width:700px){main{margin:1.6rem auto;min-height:calc(100vh - 3.2rem);box-shadow:0 3px 20px #4d382610}#home .masthead{min-height:17rem}}
+dialog{max-width:min(28rem,86vw);border:1px solid #baa98e;background:#fcf9f1;color:#42372d;padding:1.5rem}dialog::backdrop{background:#30261b66}.focused #prefs,.focused #reader details:not([open]),.focused #runningTitle,.focused #pause{display:none}.focused #reader #verses{font-size:var(--expanded)!important}.focused #reader .running{justify-content:flex-end}#player iframe{width:100%;aspect-ratio:16/9;border:0;height:auto}#verses{touch-action:pan-y pinch-zoom}#verses.vertical{touch-action:pan-x pinch-zoom}
+/* Cyanotype cover and cover typography only. Reader rules remain unchanged. */
+@font-face{font-family:CoverKai;src:url(cover-recitation.woff) format("woff");font-display:swap;unicode-range:U+89C0,U+97F3,U+5B9A,U+8AB2}
+#home .masthead{display:flex;isolation:isolate;justify-content:flex-start;align-items:flex-start;min-height:clamp(16rem,82vw,22rem);margin:0 calc(-1 * clamp(1.25rem,5vw,2.75rem)) 1.2rem;padding:clamp(2.75rem,11.5vw,5rem) clamp(1.75rem,8vw,4rem) 0;background:transparent;box-shadow:none;border:0}
+#home #art{inset:auto .5rem .9rem auto;width:96%;height:clamp(10.8rem,57vw,17rem);aspect-ratio:auto;background:url(cover-round.webp) right center/cover no-repeat;-webkit-mask-image:radial-gradient(ellipse at 67% 56%,#000 31%,#000 58%,transparent 78%),linear-gradient(transparent,#000 24%,#000 81%,transparent);-webkit-mask-composite:source-in;mask-image:radial-gradient(ellipse at 67% 56%,#000 31%,#000 58%,transparent 78%),linear-gradient(transparent,#000 24%,#000 81%,transparent);mask-composite:intersect;opacity:.71;z-index:-1}
+#home #art:before,#home .masthead:after{content:none}
+#home .masthead h1{writing-mode:horizontal-tb;background:none;border:0;outline:0;box-shadow:none;margin:0;padding:0;color:#294d66;font:normal clamp(2.1rem,12.3vw,3.6rem)/1.22 CoverKai,"Kaiti TC",KaiTi,Recitation,serif;letter-spacing:.09em}
+#home #start{background:#254b68;border-color:#254b68}
+
+/* Home: one entry point and one optional drawer. */
+#home header{padding-bottom:0}
+#home .masthead{margin-bottom:0}
+#home .home-entry{max-width:22rem;margin:1.125rem auto 0;display:grid;gap:.5rem}
+@media(min-width:700px){main:has(#landing:not([hidden])){min-height:0;margin-block:clamp(2.5rem,10vh,6rem);padding-bottom:2.25rem}#home .home-entry{margin-top:1.6rem}}
+#home .home-entry label{display:grid;gap:.36rem;font-size:.875rem;color:var(--stone)}
+#home #lesson{width:100%;background:#fffaf2;min-height:48px}
+#home-tools{max-width:30rem;margin:.38rem auto 0;border:0;padding:0}
+#home-tools>summary{font-size:.875rem;min-height:44px;text-align:center;color:#4e6270;list-style:none}
+#home-tools>summary::-webkit-details-marker{display:none}
+#home-tools>summary::after{content:" +";padding-left:.3em}
+#home-tools[open]>summary::after{content:" −"}
+#home-tools[open]>summary{margin-bottom:.35rem}
+#home-tools details{font-size:.9375rem}
+#status:empty{display:none}
+
+#today-entry,#home .practice-actions button{margin:0;min-height:48px;width:100%}
+#today-entry,#home .practice-actions button.primary{background:#254b68;border-color:#254b68;color:#fff}
+#history-entry{justify-self:center;min-height:44px;margin:0;padding:.5rem .85rem;background:none;border:0;box-shadow:none;color:#25435b;text-decoration:underline;text-underline-offset:.28em;text-decoration-color:#8094a2;font-size:.95rem}
+#history-entry:focus-visible{outline:2px solid #254b68;outline-offset:2px}
+#home .practice-actions button:not(.primary){background:transparent;border-color:#9dadb2;color:#25435b}
+#home .practice-pane{max-width:30rem;margin:auto;padding:1.4rem 0 2rem}
+#home .practice-pane h2{font:normal clamp(2.05rem,8vw,2.5rem)/1.4 Recitation,"Songti TC",serif;color:#193853;margin:.7rem 0 1.25rem;letter-spacing:.08em}
+#home .back-home{background:none;border:0;padding:.4rem 0;margin:0;min-height:44px;color:#48637a;font-size:.95rem}
+#home .practice-actions{display:grid;gap:.65rem;margin-top:.4rem}
+#history-overview{color:#4f5a5e;margin:.3rem 0 1.25rem}
+#history-list{list-style:none;padding:0;margin:0 0 1.1rem}
+#history-list li{border-top:1px solid #d9d5ce;padding:.75rem 0;display:grid;gap:.15rem}
+#history-list time{color:#4f5a5e;font-size:.9rem}
+#restart-dialog h2{margin-top:0}
+#restart-dialog .restart-actions{display:flex;flex-wrap:wrap;gap:.35rem}
+#verses .dharani-flow>span{display:inline-block;white-space:nowrap}
+#verses:not(.vertical) .dharani-flow{overflow-x:auto;scrollbar-width:thin}
+#verses.vertical.dharani-reader:has(.dharani-flow){overflow-y:auto}
+@font-face{font-family:ScriptureGlyphs;src:url(scripture-glyphs.woff) format("woff");font-display:swap;unicode-range:U+249B2}
+#verses{font-family:ScriptureGlyphs,Recitation,"Songti TC",serif}
+/* The same ink, paper and cinnabar across daily practice and the book. */
+:root{--book-paper:#f1efe8;--book-ink:#20231f;--book-muted:#5c5d55;--book-rule:#d0cbbf;--book-cinnabar:#853d32}
+#today-entry,#home .practice-actions button.primary,#restart-dialog .primary{background:var(--book-cinnabar);border-color:var(--book-cinnabar);color:#fffaf5}
+#history-entry,#home-tools>summary{color:var(--book-muted);text-decoration-color:#8d786d}
+body:has(#home:not([hidden]) #daily-pane:not([hidden])),body:has(#reader:not([hidden])){background:#191a18}
+main:has(#home:not([hidden]) #daily-pane:not([hidden])),main:has(#reader:not([hidden])){margin:clamp(.45rem,2vw,1.5rem) auto;max-width:min(calc(100% - 1rem),40rem);min-height:0;padding:clamp(1rem,5vw,2.6rem);background:var(--book-paper);color:var(--book-ink);border-radius:clamp(.8rem,3vw,1.3rem);box-shadow:none}
+#daily-pane.practice-pane{max-width:none;padding:0}
+#daily-pane .book-top{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin:.35rem 0 1.15rem}
+#daily-pane .book-top h2{margin:0;font:500 clamp(1.4rem,6.6vw,2.3rem)/1.25 system-ui,sans-serif;letter-spacing:.14em;color:var(--book-ink)}
+#practice-date{font-size:clamp(.75rem,3.3vw,1rem);color:var(--book-muted);white-space:nowrap}
+#daily-pane .back-home{color:var(--book-muted);font-size:.875rem;margin-top:-.3rem}
+#book-choices{display:flex;align-items:stretch;gap:clamp(.2rem,2vw,1rem);border-bottom:1px solid var(--book-rule)}
+#book-choices button{white-space:nowrap;flex:0 0 auto;background:transparent;border:0;border-radius:0;color:var(--book-muted);border-bottom:2px solid transparent;margin:0;padding:.48rem .18rem;min-height:44px;line-height:1.45;font-size:clamp(.875rem,4.45vw,1.25rem)}
+#book-choices button[aria-pressed=true]{color:var(--book-ink);border-bottom-color:var(--book-cinnabar)}
+#book-choices .single-book{margin-left:auto;font-size:clamp(.76rem,3.6vw,1rem)}
+#book-intro{font-size:.94rem;margin:1.45rem 0;color:var(--book-muted)}
+#practice-overview{margin-top:clamp(1rem,4.7vw,2rem)}
+#practice-sections{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+#practice-sections li{display:grid;grid-template-columns:2.5ch .16rem minmax(0,1fr);gap:.7rem;min-height:2rem;color:var(--book-ink);font-size:clamp(.98rem,4.5vw,1.35rem);align-items:stretch}
+#practice-sections .section-count{font-variant-numeric:tabular-nums;color:var(--book-muted);text-align:right;padding-top:.13rem;font-family:Georgia,serif}
+#practice-sections .section-rule{background:var(--book-ink)}
+#practice-sections .section-name{align-self:start;line-height:1.42;padding-block:.17rem}
+#practice-sections .current{min-height:var(--feature-height,3.8rem)}
+#practice-sections .current .section-rule{background:var(--book-cinnabar)}
+#practice-sections .current .section-name{align-self:center;font-size:1.1em;font-weight:500}
+#practice-foot{margin-top:1.1rem;border-top:1px solid var(--book-muted);padding-top:.7rem;display:grid;align-items:start;column-gap:.6rem;grid-template-columns:minmax(0,1fr) auto}
+#practice-totals,#single-note{margin:.6rem 0 0;color:var(--book-muted);font-size:.875rem}
+#practice-foot .practice-actions{display:flex;flex-direction:column;align-items:end;gap:.22rem;margin:0}
+#practice-foot .practice-actions button{width:auto;padding:.48rem 0 .48rem .5rem;min-height:44px;background:transparent;border:0;color:var(--book-muted);white-space:nowrap;font-size:.96rem}
+#practice-foot .practice-actions button.primary{color:var(--book-cinnabar);font-weight:650}
+#reader{padding:0;color:var(--book-ink)}
+#reader .running{gap:.4rem;border:0;font-size:.84rem;color:var(--book-muted);margin-bottom:.15rem}
+#reader .running span{font-family:system-ui,sans-serif;letter-spacing:.045em;margin-inline-end:auto}
+#reader .running button{min-height:44px;padding:.35rem .15rem;margin:0;border:0;background:transparent;color:var(--book-muted);font:inherit;white-space:nowrap}
+#reader #focusMode{margin-inline-end:.45rem}
+#reader h2{margin:.28rem 0 .2rem;color:var(--book-ink);font:500 clamp(1.05rem,4.6vw,1.5rem)/1.4 system-ui,sans-serif;letter-spacing:.03em}
+#reader #position,#reader #rubric{color:var(--book-muted)}
+#reading-sheet{display:grid;grid-template-columns:.2rem minmax(0,1fr);column-gap:clamp(.65rem,4vw,1.35rem);margin:1rem 0 .55rem}
+#section-rail{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;gap:3px;min-height:100%}
+#section-rail span{background:var(--book-rule);min-block-size:4px;flex:var(--rail-weight,1) 1 0}
+#section-rail .past{background:var(--book-ink)}
+#section-rail .current{background:var(--book-cinnabar)}
+#verses{grid-column:2;grid-row:1;margin:0;min-width:0;padding:.1rem .1rem .8rem;border:0;color:var(--book-ink)}
+#verses.vertical{height:clamp(17rem,52svh,32rem);padding:.2rem .2rem .65rem;margin:0}
+#verses.vertical p{margin-block:0 .72em;padding-block-end:.26em}
+#verses.vertical span{letter-spacing:.06em;overflow-wrap:anywhere}
+#verses em{font-style:normal}
+#verses span[aria-current=true]{text-decoration-color:var(--book-cinnabar);color:var(--book-ink)}
+#verses.vertical span[aria-current=true]{text-decoration:none;border-inline-end:0;border-block-end:2px solid var(--book-cinnabar);padding-block-end:.3em}
+#reader nav{grid-column:2;grid-row:2;margin:.25rem 0 0;padding-top:.32rem;gap:.5rem;border-top:1px solid var(--book-rule)}
+#reader nav button{background:transparent;border:0;margin:0;padding:.4rem 0;min-height:44px;text-align:left;color:var(--book-muted);font-size:.94rem}
+#reader nav #next{color:var(--book-cinnabar);font-weight:650}
+#reader nav button:disabled{opacity:.5}
+#reader #film{margin-top:.55rem}
+#reader details,#prefs{border-color:var(--book-rule);color:var(--book-muted)}
+#reader details summary,#prefs summary{min-height:28px}
+.focused #reader .running{justify-content:flex-end}
+@media(max-width:348px){#book-choices{gap:.22rem}#practice-sections li{gap:.52rem}#practice-foot{column-gap:.3rem}#practice-foot .practice-actions button{font-size:.88rem}}
+#home #practice-foot #start,#home #practice-foot #fresh-practice{background:transparent;border:0}
+#home #practice-foot #start-selection{order:-1;color:var(--book-cinnabar);font-weight:650;text-decoration:underline;text-underline-offset:.22em}
+#segment-help{margin:0 0 .65rem;font-size:.82rem;color:var(--book-muted)}
+#practice-sections button.section-name{color:inherit;background:transparent;border:0;border-radius:0;text-align:start;margin:0;min-height:44px;padding:.3rem .2rem .3rem 0;line-height:1.32;max-width:100%}
+#practice-sections li.selectable{min-height:2.75rem}
+#practice-sections .selected .section-rule{background:var(--book-cinnabar)}
+#practice-sections .selected button.section-name{color:var(--book-cinnabar);font-weight:650}
+#practice-sections .selected-label{display:inline;margin-left:.5em;font-size:.75em}
+#practice-sections .dedication-label{color:var(--book-muted);margin-left:.55em;font-size:.76em;white-space:nowrap}
+
+@media(max-width:700px){
+ main:has(#home:not([hidden]) #daily-pane:not([hidden])),
+ main:has(#reader:not([hidden])){
+  --phone-margin:clamp(.45rem,2vw,1.5rem);
+  --phone-padding:clamp(1rem,5vw,2.6rem);
+  padding-bottom:calc(var(--phone-padding) + env(safe-area-inset-bottom,0px))
+ }
+ #daily-pane.practice-pane{
+  display:flex;flex-direction:column;
+  max-height:calc(100dvh - 2 * var(--phone-margin) - 2 * var(--phone-padding) - env(safe-area-inset-bottom,0px))
+ }
+ #daily-pane .back-home{align-self:flex-start;flex:none;margin-top:-.55rem}
+ #daily-pane .book-top{flex:none;margin:.1rem 0 .65rem}
+ #book-choices,#book-intro{flex:none}
+ #practice-overview{display:flex;flex-direction:column;min-height:0;margin-top:.65rem}
+ #segment-help{flex:none;margin-bottom:.4rem}
+ #practice-sections{
+  flex:1 1 auto;display:block;min-height:5rem;overflow-y:auto;overscroll-behavior-y:contain;
+  scrollbar-width:thin;scrollbar-color:#9e8176 var(--book-paper);
+  padding-inline-end:.4rem;scroll-padding-block:.35rem
+ }
+ #practice-sections li+li{margin-top:3px}
+ #practice-sections:focus-visible{outline-offset:-2px}
+ #practice-totals,#single-note{flex:none}
+ #practice-foot{flex:none;margin-top:.55rem;padding-top:.35rem}
+ #practice-foot .practice-actions{gap:0}
+ #verses.vertical{height:clamp(10rem,calc(100dvh - 19rem),27rem)}
+ #verses:not(.vertical){max-height:clamp(10rem,calc(100dvh - 19rem),27rem);overflow-y:auto}
+ #reader #film:not([open]){margin-top:.35rem;padding:.35rem 0}
+ #reading-sheet{margin-top:.72rem}
+}
+#verses.vertical .vertical-couplet{display:flex;flex-direction:column;gap:.45em;align-items:start}
+#verses.vertical .vertical-couplet>span{display:block;white-space:nowrap}
+#verses.vertical.verse-spread{overflow-y:auto}
+
+#completion-feedback{max-width:24rem;margin:1.1rem auto 0;padding:.7rem .85rem;border-inline-start:2px solid var(--book-cinnabar);background:#ece7de;color:var(--book-ink);font-size:.92rem;line-height:1.65}
+#completion-feedback:empty{display:none}
+#swipe-finish-tip{grid-column:2;margin:0 0 .25rem;color:var(--book-muted);font-size:.8rem;line-height:1.4}
+/* Long cyanotype wash on the cover; the reading sheet stays true to the book. */
+body:has(#landing:not([hidden])){background:#191a18}
+main:has(#landing:not([hidden])){
+  width:min(86%,37rem);max-width:none;margin:clamp(.75rem,3svh,1.5rem) auto;
+  padding:0;min-height:0;background:var(--book-paper);color:var(--book-ink);
+  border-radius:clamp(.8rem,3vw,1.35rem);box-shadow:none
+}
+#landing{display:flex;flex-direction:column;min-height:calc(100svh - 2 * clamp(.75rem,3svh,1.5rem));padding:clamp(1rem,4vw,2rem) clamp(1rem,5vw,2.3rem) clamp(.85rem,4.5svh,2rem)}
+#landing header{display:flex;flex:1;padding:0;border:0}
+#home .masthead{flex:1;position:relative;width:100%;min-height:clamp(19rem,58svh,35rem);padding:0;margin:0;overflow:visible}
+#home .masthead h1{
+  position:absolute;z-index:1;top:clamp(2.6rem,11svh,6.6rem);right:clamp(.8rem,9vw,4rem);
+  writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;
+  font:normal clamp(2rem,8vw,3.4rem)/1.15 CoverKai,"Kaiti TC",KaiTi,Recitation,serif;
+  letter-spacing:.38em;color:#26333a
+}
+#home #art{
+  inset:5% auto 0 35%;height:auto;width:clamp(4.3rem,23vw,10.1rem);transform:translateX(-50%);
+  background:url(cover-cyanotype-paper.svg) center/100% 100% no-repeat;
+  -webkit-mask-image:none;mask-image:none;opacity:1;z-index:0;pointer-events:none
+}
+#home .home-entry{margin:.5rem auto 0;max-width:25rem;width:100%;gap:.25rem}
+#today-entry{
+  background:transparent;color:var(--book-ink);border:1px solid transparent;border-radius:.35rem;
+  font:500 clamp(1.05rem,5vw,1.5rem)/1.4 system-ui,sans-serif;letter-spacing:.31em;padding-inline:1.1em .79em
+}
+#today-entry:hover{background:#dce3e450}
+#landing .home-links{display:flex;align-items:center;justify-content:center;gap:.35rem;color:var(--book-muted)}
+#landing .home-links #history-entry,#landing #settings-entry{
+  background:transparent;border:0;box-shadow:none;text-decoration:none;min-height:44px;margin:0;
+  padding:.45rem .5rem;color:var(--book-muted);font-size:.875rem;letter-spacing:.12em
+}
+#landing .home-links button:hover{text-decoration:underline;text-underline-offset:.3em}
+#today-entry:focus-visible,#settings-entry:focus-visible{outline:2px solid #254b68;outline-offset:2px}
+#landing #home-tools>summary{display:none}
+#landing #home-tools[open]{border-top:1px solid var(--book-rule);padding-top:.6rem;margin-top:.45rem}
+#completion-feedback{margin:.45rem auto 0}
+#daily-pane .book-top,#reader .running{position:relative}
+#daily-pane .book-top::after,#reader .running::after{
+  content:"";position:absolute;pointer-events:none;inset:auto auto -6px 0;
+  height:1px;width:clamp(2.2rem,13%,4.5rem);
+  background:linear-gradient(90deg,#66869a 0%,#66869a88 65%,transparent 100%)
+}
+#reader .running::after{bottom:-1px}
+#daily-pane .book-top::after{bottom:-.32rem}
+
+
+/* Clauses fit as one unit unless longer than the available reading measure. */
+#verses .recitation-clause{display:inline-block;max-inline-size:100%;vertical-align:top;white-space:normal;overflow-wrap:normal;word-break:normal;line-break:strict;text-wrap:pretty}
+#verses .recitation-keep{white-space:nowrap;overflow-wrap:normal}
+#verses .recitation-stack{display:flex;flex-direction:column;align-items:flex-start;gap:.25em}
+#verses.vertical .recitation-stack{gap:.43em}
+#verses .recitation-gap-hidden{display:none}
+#verses.vertical p{max-inline-size:100%}
+#verses .dharani-flow>span{white-space:normal;max-inline-size:100%}
+#verses.vertical .recitation-row:not(.recitation-stack){display:inline}
+/* Mark the active phrase with a paper-toned block, not a rule beside the glyphs. */
+#verses .recitation-row[aria-current=true],#verses.vertical .recitation-row[aria-current=true]{
+  text-decoration:none;border:0;padding:0;background:none
+}
+#verses .recitation-row[aria-current=true] .recitation-clause{
+  background:#e4e9e8;border-radius:.12em;
+  box-shadow:0 0 0 .07em #e4e9e8
+}
+#practice-sections li.heart-core:not(.current){min-height:3.4rem}
+#practice-sections li.heart-core:not(.current) .section-name{align-self:center}
+main:has(#home:not([hidden]) #daily-pane:not([hidden])),main:has(#reader:not([hidden])){
+  --folio-margin:clamp(.45rem,2vw,1.5rem);
+  min-height:calc(100vh - var(--folio-margin));
+  min-height:calc(100dvh - var(--folio-margin));
+  margin-bottom:0;border-end-start-radius:0;border-end-end-radius:0
+}
+#round-setup{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .65rem;margin:.5rem 0 0;font-size:.88rem;color:var(--book-muted);flex:none}
+#round-setup select,#round-setup input{font-size:.9rem;border-color:var(--book-rule);background:#faf8f2}
+#round-setup select{padding:.35rem .45rem;margin:0;min-height:38px}
+#round-custom{width:4.1rem;padding:.35rem .3rem;border:1px solid;border-radius:.4rem}
+.visually-hidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#round-status{font-size:.85rem;color:var(--book-muted);display:inline-block;margin-inline-start:.6em}
+#round-actions{grid-column:2;padding:.55rem 0;margin-top:.35rem;border-top:1px solid var(--book-rule)}
+#round-note{margin:0 0 .35rem;font:14px/1.5 system-ui,sans-serif;color:var(--book-muted)}
+#round-actions>div{display:flex;flex-wrap:wrap;gap:.35rem}
+#round-actions button{font:15px/1.35 system-ui,sans-serif;margin:0;padding:.5rem .65rem;min-height:44px;border-color:var(--book-rule);background:#faf8f2}
+#round-actions button.primary{color:#fffaf5;border-color:var(--book-cinnabar);background:var(--book-cinnabar)}
+#reading-sheet:has(#round-actions:not([hidden])) #section-rail{grid-row:1/3}
+#reading-sheet:has(#round-actions:not([hidden])) nav{display:none!important}
+/* Reserve horizontal drags for the reading controls; keep vertical scroll and zoom native. */
+#reading-sheet,#reading-sheet #verses{touch-action:pan-y pinch-zoom}
+#reading-sheet #swipe-finish-tip{grid-row:auto;line-height:1.5;min-height:1em}
+</style>
+<main><section id="home"><div id="landing"><header><div class="masthead"><span id="art" aria-hidden="true"></span><h1>觀音定課</h1></div></header><p id="completion-feedback" role="status"></p><div class="home-entry"><button class="primary" id="today-entry" type="button">今日定課</button><div class="home-links"><button class="secondary-entry" id="history-entry" type="button" aria-label="定課紀錄">紀錄</button><span aria-hidden="true">·</span><button id="settings-entry" type="button" aria-expanded="false" aria-controls="home-tools">設定</button></div></div><details id="home-tools"><summary>設定與備份</summary><div id="controls-home"></div><details><summary>版本聲明</summary><p>《觀音法門的修持方法》是法鼓山文化中心編印的修持手冊，收錄課誦次第、經咒與開示。</p><p>三套定課沿用《觀音法門的修持方法》的次第。〈普門品〉正文依鳩摩羅什譯 T0262 卷七第二十五品。〈大悲咒〉採伽梵達摩譯 T1060 八十二句漢字音譯，首句末作「㖿」，三寶版作「耶」；兩版分句與音譯用字有別。本版不另附注音。《延命十句觀音經》依聖嚴法師引錄的十句單獨持誦。</p><p>〈普門品〉與〈大悲咒〉採 CBETA 電子佛典基金會 XML TEI P5。此處按句重排、略去校注；電子文本依 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">姓名標示－非商業性－相同方式分享 4.0</a> 提供，限非營利用途。版本與使用說明見<a href="./sources.txt">本版來源</a>及<a href="https://cbeta.org/copyright">CBETA 版權宣告</a>。經文補字見<a href="./scripture-glyph-license.txt">字型授權</a>。</p><p><a href="https://cbetaonline.dila.edu.tw/zh/T0262_007">普門品底本</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T1060">大悲咒底本</a> · <a href="https://ddc.shengyen.org/?doc=05-09-007">法鼓全集十句經</a></p><p>《心經》見第 4–14 頁，〈普門品〉見第 16–46 頁，〈大悲咒〉見第 48–61 頁。〈楊枝淨水讚〉依三寶版第 4、16、48 頁，讀「福壽廣增延」「滅罪消愆」。觀音偈採《觀音靈感錄續編》禮拜念誦所錄傳統八句及長稱，轉排繁體。此本讀「遍塵剎」「常遍灑」「千處應」「西方極樂世界」，三寶版作「徧塵剎」「常時灑」「千處現」「普陀山琉璃世界」。經文採課誦用字，包含「揭諦」；大正藏本作「揭帝」。發願依課誦本的火湯、地獄二句。七字轉四字未指定遍數，可在原句自行持誦，再往下讀。</p><a href="https://fagushan.ddm.org.tw/files/file_pool/1/0K314678985526962687/觀音法門的修持方法-三寶版%20(1).pdf#page=4">法鼓山原書</a> · <a href="https://cbetaonline.dila.edu.tw/zh/JB044">諸經日誦集要</a> · <a href="https://bookgb.bfnn.org/books/0927.htm">觀音靈感錄續編</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T0251">玄奘譯本與校記</a> · <a href="https://cbetaonline.dila.edu.tw/zh/T1060">發願經源</a></details><details><summary>紀錄與備份</summary><p id="count"></p><p>資料儲存在這個瀏覽器。換機時先下載備份，再到新裝置匯入。</p><button id="csv">匯出 CSV</button><button id="json">備份 JSON</button><label>還原備份 <input id="restore" type="file" accept=".json,application/json"></label></details><details><summary>加入手機主畫面</summary><p>在 iPhone 的 Safari 分享選單選「加入主畫面」。在 Android 的 Chrome 選單選「安裝應用程式」或「加到主畫面」。</p></details></details></div>
+<section id="daily-pane" class="practice-pane" hidden>
+<button class="back-home" type="button" data-home>回首頁</button>
+<div class="book-top"><h2 tabindex="-1" id="daily-title" aria-label="今日定課">觀音定課</h2><time id="practice-date"></time></div>
+<div id="book-choices" role="group" aria-label="選擇經本">
+<button type="button" data-book="heart" aria-pressed="false">心經</button><button type="button" data-book="lotus" aria-pressed="false">普門品</button><button type="button" data-book="compassion" aria-pressed="false">大悲咒</button><button class="single-book" type="button" data-book="ten" aria-label="延命十句觀音經，單經持誦" aria-pressed="false">十句經</button>
+</div><p id="book-intro">選一本經，開始今日定課。</p>
+<div id="practice-overview" hidden><p id="segment-help">可點選今天想誦的段落，最後一定附上迴向。</p><ol id="practice-sections" aria-label="定課次第" tabindex="0"></ol><p id="single-note" hidden>單經持誦，依聖嚴法師在《法鼓全集》中的引錄，與三套定課分開。選段時另附迴向，不列入經文正文。</p>
+<div id="round-setup" hidden><label for="round-target">新定課持咒遍數</label><select id="round-target"><option value="1">1 遍</option><option value="3">3 遍</option><option value="7">7 遍</option><option value="custom">自訂</option><option value="open">不預設</option></select><label id="round-custom-wrap" hidden><span class="visually-hidden">自訂持咒遍數</span><input id="round-custom" type="number" inputmode="numeric" min="1" max="999" step="1" value="1" required> 遍</label></div>
+<div id="practice-foot"><p id="practice-totals"></p><div class="practice-actions" id="daily-actions"><button class="primary" id="start" type="button">接續上次</button><button id="fresh-practice" type="button">開始新定課</button><button id="start-selection" type="button" hidden>開始選段誦讀</button></div></div></div></section>
+<section id="history-pane" class="practice-pane" hidden><button class="back-home" type="button" data-home>回首頁</button><h2 tabindex="-1" id="history-title">定課紀錄</h2><p id="history-overview"></p><ol id="history-list"></ol><button type="button" id="history-more" hidden>顯示更多紀錄</button></section>
+</section>
+<section hidden id="reader"><div class="running"><span id="runningTitle">觀音定課</span><button id="focusMode" aria-pressed="false">放大專注</button><button id="pause">暫停</button></div><h2 id="heading"></h2><small id="position"></small><small id="round-status" hidden aria-live="polite"></small><p id="rubric"></p><details id="film"><summary>隨誦影音</summary><p id="film-note"></p><div id="player"></div></details><div id="reading-sheet"><div id="section-rail" aria-hidden="true"></div><article id="verses"></article><nav aria-label="句讀導覽"><button id="prev">上一句</button><button class="primary" id="next">下一句</button></nav><p id="swipe-finish-tip" hidden></p><div id="round-actions" hidden aria-label="這一遍已結束"><p id="round-note" role="status"></p><div><button id="round-repeat" type="button">再誦一遍</button><button id="round-continue" type="button">繼續定課</button></div></div></div><details><summary>段落目錄</summary><select aria-label="段落目錄" id="toc"></select><button id="back">上一段</button><button id="forward">下一段</button></details></section>
+<details id="prefs"><summary>閱讀設定</summary><button id="guide">使用說明</button><br><label>書寫方向 <select id="writing"><option value="horizontal">橫書</option><option value="vertical">直書</option></select></label><br><label>字級 <input id="font" type="range" min="16" max="44"></label><br><label>行距 <input id="leading" type="range" min="1.45" max="2.5" step=".05"></label><br><label>顯示 <select id="group"><option value="line">一句</option><option value="paragraph">一段</option><option value="all">全文</option></select></label><br><label><input id="illustration" type="checkbox">顯示封面圖案</label></details><p id="status" role="status"></p><dialog id="intro"><h2>使用說明</h2><p>選擇經本，點「開始定課」。中途暫停後，可從原句續讀。</p><p>點「放大專注」放大經字並收起工具。橫書向左滑往後讀，直書向右滑；也可用下方按鈕。讀完最後一頁後，可照原方向再滑一下完成，或點「確認完成定課」。</p><p>展開「隨誦影音」可查看此經本的念誦。閱讀設定可切換直橫書、字級及段落，並重看本說明。</p><button autofocus id="dismiss">開始使用</button></dialog><dialog id="restart-dialog" aria-labelledby="restart-title"><h2 id="restart-title">從頭開始這本？</h2><p>這會取代這本尚未完成的續讀位置。已完成的定課紀錄不會改變。</p><form method="dialog" class="restart-actions"><button autofocus value="cancel">保留進度</button><button class="primary" value="restart">從頭開始</button></form></dialog></main><script type="module" src="app.mjs"></script></html>
