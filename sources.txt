@@ -1,11 +1,11 @@
-觀音法門・私人誦讀本
+觀音定課・版本及來源
 
-〈普門品〉與〈大悲咒〉電子文本：CBETA 電子佛典基金會，大正新脩大藏經（大藏出版株式會社），XML TEI P5。按句與偈分行，略校注及音注。文本部分依 CC BY-NC-SA 4.0 同授權分享，限非營利用途。轉用時請保留來源、版本、使用說明及變更記錄。資料勘誤請向 CBETA 回報，CBETA 不就使用所生損害負責。完整說明 https://cbeta.org/copyright
+〈普門品〉電子文本：CBETA 電子佛典基金會，大正新脩大藏經（大藏出版株式會社），XML TEI P5。依三寶版第 18–39 頁核對並校訂正文用字；網頁標點與分行為閱讀呈現，略去校注與音注。文本部分依 CC BY-NC-SA 4.0 同授權分享，限非營利用途。轉用時請保留來源、版本、使用說明及變更記錄。資料勘誤請向 CBETA 回報，CBETA 不就使用所生損害負責。完整說明 https://cbeta.org/copyright
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
 lotus: https://raw.githubusercontent.com/cbeta-org/xml-p5/master/T/T09/T09n0262.xml
 SHA256 d449eabb0dc672228dea7355a50fbb6f044eab7bd3cb11b7bd5c1ecb6fc4c625
-dharani: https://raw.githubusercontent.com/cbeta-org/xml-p5/master/T/T20/T20n1060.xml
-SHA256 11fda6e13b686d9853e538ba1c0e8406bd5086a84d3a2c6a8bb01ea0369c0c0b
+〈大悲咒〉依《觀音法門的修持方法（三寶版）》第49–54頁排印的傳統音譯咒文，對照書影、依可見留白分組，未加入原書注音或其他出版內容。T1060 不作本版正文。
+https://fagushan.ddm.org.tw/files/file_pool/1/0K314678985526962687/觀音法門的修持方法-三寶版%20(1).pdf#page=49
 
 十句經依《法鼓全集》引文，經源另參《佛祖統紀》卷三十六 T49 p.345b–c。https://cbetaonline.dila.edu.tw/zh/T2035_036

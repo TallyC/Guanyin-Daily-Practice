@@ -1,14 +1,20 @@
-import {roundState,finishChantPage,repeatChant,ROUND_MAX} from './chant-rounds.mjs';
+import {roundState,finishChantPage,repeatChant,ROUND_MAX,CHANT_GROUPS} from './chant-rounds.mjs';
 import {dailyPractice} from './daily-practice.mjs';
 import {load,save,newSession,advance,finish,exportCSV,merge,importBackup} from './session.mjs';
 import {book,labels} from './ritual.mjs';
 const $=id=>document.getElementById(id);
 const initial=load(localStorage);
 let state=initial.data,reading=false;
+try{
+ if(!initial.error&&!localStorage.getItem('guanyin-stream-v1')){
+  const next={...state,settings:{...state.settings,group:'flow'}};
+  if(save(localStorage,next)){state=next;localStorage.setItem('guanyin-stream-v1','1');}
+ }
+}catch{}
 let pane='landing',bookChosen=false,historyLimit=30,completionVisible=false;
 const picks=new Map();
 let shortReading=false,shortPosition=0,shortMemo=null;
-const shortKey='guanyin-short-v1';
+const shortKey='guanyin-short-v2';
 try{shortMemo=JSON.parse(sessionStorage.getItem(shortKey)||'null')}catch{}
 function rememberShort(){try{sessionStorage.setItem(shortKey,JSON.stringify(shortMemo))}catch{}}
 const dateLabel=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -65,16 +71,66 @@ function appendClause(parent,text){
  parent.append(unit);
 }
 function layoutRow(target,row,vertical){
- const long=row.text==='南無西方極樂世界大慈大悲觀世音菩薩';
+ const long=row.text.replaceAll('　','')==='南無普陀山琉璃世界大慈大悲觀世音菩薩';
  const columns=row.title==='三皈依'||(vertical&&['觀音偈','迴向偈','楊枝淨水讚'].includes(row.title)&&row.text.includes('　'))||long;
  if(columns)target.classList.add('recitation-stack');
- const portions=long?['南無西方極樂世界','大慈大悲觀世音菩薩']:row.text.split('　');
+ const portions=long?['南無普陀山琉璃世界','大慈大悲觀世音菩薩']:row.text.split('　');
  portions.forEach((part,i)=>{
   if(i&&!long){const space=document.createElement('span');space.className=columns?'recitation-gap recitation-gap-hidden':'recitation-gap';space.textContent='　';target.append(space)}
   for(const clause of clauses(part))appendClause(target,clause);
  });
  target.setAttribute('aria-label',row.text);
 }
+let flowRepeat=false;
+let flowRows=[],flowEnd=0,flowClaim=0;
+function drawFlow(i){
+ const article=$('verses'), vertical=state.settings.writing==='vertical';
+ const r=chant()??(shortReading?shortMemo?.rounds:null);
+ const start=chantStart(),end=lines.findLastIndex(row=>row.title==='大悲咒');
+ const gated=r&&start>=0&&i<=end;
+ const first=gated&&r.count>0?start:r&&i>end?end+1:0;
+ flowEnd=gated?end:lines.length-1;
+ flowClaim=r?.seen??0;
+ article.className=vertical?'stream vertical':'stream';article.replaceChildren();flowRows=[];
+ article.style.fontSize=state.settings.font+'px';article.style.lineHeight=state.settings.leading;
+ article.style.setProperty('--expanded',Math.max(36,state.settings.font+8)+'px');
+ let chantBody;
+ for(let j=first;j<=flowEnd;j++){
+  if(j===first||lines[j].step!==lines[j-1].step){const h=document.createElement('h3');h.textContent=lines[j].title;article.append(h)}
+  const chantLine=lines[j].title==='大悲咒';
+  if(chantLine&&!chantBody){chantBody=document.createElement('div');chantBody.className='continuous-chant';article.append(chantBody)}
+  const row=document.createElement(chantLine?'span':'p');row.dataset.index=j;const parts=lines[j].text.split('　');
+  parts.forEach((part,k)=>{
+   if(k){const gap=document.createElement('span');gap.hidden=true;gap.textContent='　';row.append(gap)}
+   const phrase=document.createElement('span');phrase.className='stream-phrase';phrase.textContent=part;row.append(phrase);
+  });(chantLine?chantBody:article).append(row);flowRows.push(row);
+ }
+ $('prev').hidden=true;$('swipe-finish-tip').hidden=true;$('round-status').hidden=true;$('round-actions').hidden=true;
+ if(gated&&r.target===null){$('round-actions').hidden=false;$('round-note').textContent='本次未預設遍數';$('round-repeat').hidden=false;$('round-repeat').textContent='誦完再誦一遍';$('round-continue').textContent='誦完接續定課';}
+ $('next').disabled=false;$('next').textContent=gated?'誦完這一遍':'確認完成定課';
+ $('flow-count').hidden=!gated;
+ if(gated)$('flow-count').textContent='大悲咒　第 '+(r.count+1)+' 遍'+(r.target?'／共 '+r.target+' 遍':'');
+ article.scrollLeft=0;article.scrollTop=0;
+ const el=flowRows.find(el=>+el.dataset.index===i);
+ if(el){const a=article.getBoundingClientRect(),b=el.getBoundingClientRect();if(vertical)article.scrollLeft+=b.right-a.right;else article.scrollTop+=b.top-a.top;}
+ syncFlow();
+}
+function syncFlow(){
+ if(!reading||state.settings.group!=='flow'||!flowRows.length)return;
+ const article=$('verses'),box=article.getBoundingClientRect(),vertical=state.settings.writing==='vertical';
+ const visible=flowRows.filter(el=>{const r=el.getBoundingClientRect();return vertical?r.right>box.left+1&&r.left<box.right-1:r.bottom>box.top+1&&r.top<box.bottom-1});
+ if(!visible.length)return;
+ const i=Number(visible[0].dataset.index), row=lines[i], start=chantStart();
+ let rounds=chant()??(shortReading?shortMemo?.rounds:null);
+ if(rounds&&start>=0&&i<=start+flowClaim){flowClaim=Math.min(CHANT_GROUPS,Math.max(flowClaim,+visible.at(-1).dataset.index-start+1));rounds={...rounds,seen:Math.min(flowClaim,(CHANT_GROUPS-1))};}
+ if(shortReading){shortPosition=i;shortMemo={...shortMemo,index:i,rounds};rememberShort()}
+ else if(index()!==i||rounds&&rounds.seen!==chant()?.seen)commit({...state,draft:{...state.draft,anchor:row.id,...(rounds?{rounds}:{})}});
+ $('toc').value=String(row.step);$('heading').textContent=row.title.split('・')[0];$('position').textContent='第 '+(row.step+1)+'／'+steps.length+' 節';renderRail(row.step);
+ $('next').disabled=+visible.at(-1).dataset.index!==flowEnd;
+ for(const id of ['round-repeat','round-continue'])$(id).disabled=$('next').disabled;
+}
+$('verses').addEventListener('scroll',syncFlow,{passive:true});
+$('pick-all').onclick=()=>{const all=steps.flatMap(([name],i)=>name==='迴向偈'?[]:[i]);picks.set(selected,new Set(picks.get(selected)?.size===all.length?[]:all));renderOverview()};
 function render(){
  const settings=state.settings;
  for(const k of ['font','leading','group','writing'])$(k).value=settings[k];
@@ -105,6 +161,9 @@ function render(){
  $('position').textContent='第 '+(active.step+1)+'／'+steps.length+' 節　·　第 '+(i+1)+' 句';
  renderRail(active.step);
  $('prev').disabled=i===0;$('next').textContent=i===lines.length-1?'確認完成定課':'下一句';
+ if(settings.group==='flow'){drawFlow(i);return}
+ for(const id of ['round-repeat','round-continue'])$(id).disabled=false;
+ $('verses').classList.remove('stream');$('prev').hidden=false;$('flow-count').hidden=true;
  const bounds=pageBounds(i);
  const paged=settings.group==='paragraph';
  $('prev').textContent=paged?'上一頁':'上一句';
@@ -114,7 +173,7 @@ function render(){
  $('next').disabled=false;
  const round=chant(), inChant=!!round&&heading==='大悲咒', waiting=inChant&&round.choice;
  $('round-status').hidden=!inChant;
- const lastChantPage=inChant&&(paged?bounds.end:i)===chantStart()+81;
+ const lastChantPage=inChant&&(paged?bounds.end:i)===chantStart()+(CHANT_GROUPS-1);
  const forwardDirection=vertical?'右':'左';
  $('round-status').textContent=inChant?(waiting?'已誦 '+round.count+' 遍':'第 '+(round.count+1)+' 遍'+(round.target===null?'':'／原訂 '+round.target+' 遍')):'';
  $('round-actions').hidden=!waiting;
@@ -154,7 +213,7 @@ function render(){
  }
 }
 function pageBounds(i){
- const row=lines[i],size=row.title==='觀音偈'&&state.settings.writing==='vertical'?1:row.title==='大悲咒'?12:row.title.includes('普門品第二十五')?3:8;
+ const row=lines[i],size=row.title==='大悲咒'?12:row.title.endsWith('普門品')?3:8;
  const inPage=l=>l.step===row.step&&Math.floor(l.paragraph/size)===Math.floor(row.paragraph/size);
  let start=i,end=i;
  while(start>0&&inPage(lines[start-1]))start--;
@@ -171,9 +230,10 @@ function renderOverview(){
  for(const item of document.querySelectorAll('[data-book]'))item.setAttribute('aria-pressed',String(bookChosen&&item.dataset.book===selected));
  $('book-intro').hidden=bookChosen;$('practice-overview').hidden=!bookChosen;if(!bookChosen)return;
  $('round-setup').hidden=selected!=='compassion';
- const core=lines.findIndex(l=>selected==='heart'?l.title==='般若波羅蜜多心經':selected==='lotus'?l.title.includes('普門品第二十五'):l.title===labels[selected].replace('定課',''));
+ const core=lines.findIndex(l=>selected==='heart'?l.title==='般若波羅蜜多心經':selected==='lotus'?l.title.endsWith('普門品'):l.title===labels[selected].replace('定課',''));
  const remembered=state.draft?.lesson===selected?state.draft:state.paused?.[selected];
  const chosen=picks.get(selected)??new Set();
+ $('pick-all').textContent=chosen.size===steps.filter(([name])=>name!=='迴向偈').length?'取消全選':'全選';
  const resumeShort=shortMemo?.lesson===selected&&Array.isArray(shortMemo.steps)&&shortMemo.steps.length>0;
  $('start-selection').hidden=chosen.size===0&&!resumeShort;
  $('start-selection').textContent=chosen.size?'開始選段誦讀':'接續選段誦讀';
@@ -263,12 +323,19 @@ function begin(forceNew=false){
   if(target===undefined)return;
   if(!commit(!forceNew&&draft?{...base,draft}:newSession(base,{lesson:selected,id:crypto.randomUUID(),anchor:lines[0].id,started:new Date().toISOString(),rounds:selected==='compassion'?roundState(target):undefined})))return;
  }
+ const oldRound=chant();
+ if(state.settings.group==='flow'&&oldRound?.choice){
+  const more=!oldRound.credited||oldRound.target===null||oldRound.count<oldRound.target;
+  const to=chantStart()+(more?0:CHANT_GROUPS);
+  if(!commit({...state,draft:{...state.draft,anchor:lines[to].id,rounds:repeatChant(oldRound)}}))return;
+ }
  if(index()<0){$('status').textContent='這份進度所需的句子版本尚未載入。';return}
  reading=true;completionVisible=false;$('status').textContent='';render();scrollTo(0,0)
 }
 $('start').onclick=()=>begin();
 $('start-selection').onclick=()=>{
  const chosen=picks.get(selected)??new Set();
+ if(chosen.size===steps.filter(([title])=>title!=='迴向偈').length&&selected!=='ten'){ $('fresh-practice').click();return }
  const restore=chosen.size===0&&shortMemo?.lesson===selected;
  const wanted=new Set(restore&&Array.isArray(shortMemo.steps)?shortMemo.steps:chosen);
  choose(selected);
@@ -283,7 +350,9 @@ $('start-selection').onclick=()=>{
  }
  lines=[...kept,...closing];measureSections();syncToc();
  shortPosition=restore&&Number.isInteger(shortMemo.index)?Math.min(Math.max(0,shortMemo.index),lines.length-1):0;
- shortMemo={lesson:selected,steps:[...wanted],index:shortPosition};rememberShort();
+ const target=selected==='compassion'&&wanted.has(2)?targetForNew():null;
+ if(target===undefined){choose(selected);return}
+ shortMemo={lesson:selected,steps:[...wanted],index:shortPosition,rounds:restore?shortMemo.rounds:selected==='compassion'&&wanted.has(2)?roundState(target):null};rememberShort();
  picks.delete(selected);shortReading=true;reading=true;completionVisible=false;
  $('status').textContent='';render();scrollTo(0,0);
 };
@@ -302,15 +371,30 @@ function moveRound(rounds,to){
  if(!lines[to])return;
  if(commit({...state,draft:{...state.draft,anchor:lines[to].id,rounds}})){render();scrollTo(0,0);}
 }
-$('round-repeat').onclick=()=>{const r=chant();if(r?.choice&&r.count<ROUND_MAX)moveRound(repeatChant(r),chantStart());};
-$('round-continue').onclick=()=>{const r=chant();if(r?.choice)moveRound(repeatChant(r),chantStart()+82);};
+$('round-repeat').onclick=()=>{if(state.settings.group==='flow'){flowRepeat=true;$('next').click();return}const r=chant();if(r?.choice&&r.count<ROUND_MAX)moveRound(repeatChant(r),chantStart());};
+$('round-continue').onclick=()=>{if(state.settings.group==='flow'){flowRepeat=false;$('next').click();return}const r=chant();if(r?.choice)moveRound(repeatChant(r),chantStart()+CHANT_GROUPS);};
 $('next').onclick=()=>{
  if(!reading)return;
- const i=index(), paged=state.settings.group==='paragraph';
+ let i=index();
+ if(state.settings.group==='flow'){
+  syncFlow();if($('next').disabled)return;
+  const r=chant()??(shortReading?shortMemo?.rounds:null);
+  if(r&&lines[flowEnd].title==='大悲咒'){
+   const count=r.count+(flowClaim===CHANT_GROUPS?1:0);
+   const again=flowClaim!==CHANT_GROUPS||r.target!==null&&count<r.target||r.target===null&&flowRepeat;
+   flowRepeat=false;
+   const to=again?chantStart():flowEnd+1, rounds={...roundState(r.target),count};
+   if(shortReading){shortPosition=to;shortMemo={...shortMemo,index:to,rounds};rememberShort();render()}
+   else moveRound(rounds,to);
+   return;
+  }
+  i=flowEnd;
+ }
+ const paged=state.settings.group==='paragraph';
  const bounds=paged?pageBounds(i):{start:i,end:i}, next=bounds.end+1;
  const r=chant();
  if(r?.choice)return;
- if(r&&lines[i].title==='大悲咒'){
+ if(state.settings.group!=='flow'&&r&&lines[i].title==='大悲咒'){
   const start=chantStart();
   const progressed=finishChantPage(r,bounds.start-start,i-start,bounds.end-start);
   moveRound(progressed,progressed.choice?bounds.end:next);
@@ -381,7 +465,7 @@ const xRoom=dx=>{
 };
 sheet.addEventListener('touchstart',e=>{
  const touch=e.touches[0];
- gesture=reading&&e.touches.length===1&&!e.target.closest('button,input,select,a')
+ gesture=reading&&state.settings.group!=='flow'&&e.touches.length===1&&!e.target.closest('button,input,select,a')
   ?{id:touch.identifier,x:touch.clientX,y:touch.clientY,left:verses.scrollLeft,mode:null}:null;
 },{passive:true});
 sheet.addEventListener('touchmove',e=>{
