@@ -1,3 +1,4 @@
+import {mountUpdater} from './updater.mjs';
 import {roundState,finishChantPage,repeatChant,ROUND_MAX,CHANT_GROUPS} from './chant-rounds.mjs';
 import {dailyPractice} from './daily-practice.mjs';
 import {load,save,newSession,advance,finish,exportCSV,merge,importBackup} from './session.mjs';
@@ -407,7 +408,7 @@ $('next').onclick=()=>{
  const wasShort=shortReading;
  if(wasShort){shortReading=false;shortMemo=null;rememberShort();choose(selected);}
  else if(!commit(finish(state,new Date().toISOString())))return;
- reading=false;pane='landing';setFocus(false);$('film').open=false;render();completionVisible=true;
+ reading=false;pane='landing';setFocus(false);$('film').open=false;render();updater.contextChanged();completionVisible=true;
  $('completion-feedback').textContent=(wasShort?'選段誦讀與迴向已完成。未計入完整定課次數。':'定課已完成。')+'今日練習：'+dailyPractice();
  scrollTo(0,0);
 };
@@ -500,4 +501,19 @@ sheet.addEventListener('touchend',e=>{
  const button=$(forward?'next':'prev');
  if(!button.disabled){if(e.cancelable)e.preventDefault();button.click();}
 },{passive:false});
-render();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{$('status').textContent='此環境未能啟用離線閱讀。'});
+const updater=mountUpdater({
+ serviceWorker:navigator.serviceWorker,doc:document,win:window,isReading:()=>reading,
+ view({release,message,ready,applying,supported,defer}){
+  $('app-version').textContent=release;
+  $('update-note').textContent=message;
+  $('update-check').disabled=applying||!supported;
+  $('update-now').hidden=!ready;$('update-now').disabled=applying||defer;
+  $('update-banner').hidden=!ready||defer;
+  $('update-banner-action').disabled=applying;
+ }
+});
+$('update-check').onclick=()=>updater.check(true);
+$('update-now').onclick=()=>updater.apply();
+$('update-banner-action').onclick=()=>updater.apply();
+$('pause').addEventListener('click',()=>updater.contextChanged());
+render();updater.start();
