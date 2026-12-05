@@ -83,7 +83,7 @@ function layoutRow(target,row,vertical){
  target.setAttribute('aria-label',row.text);
 }
 let flowRepeat=false;
-let flowRows=[],flowEnd=0,flowClaim=0;
+let flowRows=[],flowEnd=0,flowClaim=0,flowPin=null;
 function drawFlow(i){
  const article=$('verses'), vertical=state.settings.writing==='vertical';
  const r=chant()??(shortReading?shortMemo?.rounds:null);
@@ -92,19 +92,27 @@ function drawFlow(i){
  const first=gated&&r.count>0?start:r&&i>end?end+1:0;
  flowEnd=gated?end:lines.length-1;
  flowClaim=r?.seen??0;
- article.className=vertical?'stream vertical':'stream';article.replaceChildren();flowRows=[];
+ article.className=vertical?'stream vertical':'stream';article.replaceChildren();flowRows=[];flowPin=null;
  article.style.fontSize=state.settings.font+'px';article.style.lineHeight=state.settings.leading;
  article.style.setProperty('--expanded',Math.max(36,state.settings.font+8)+'px');
- let chantBody;
+ let chantBody,vowBody,vowGroup;
  for(let j=first;j<=flowEnd;j++){
   if(j===first||lines[j].step!==lines[j-1].step){const h=document.createElement('h3');h.textContent=lines[j].title;article.append(h)}
   const chantLine=lines[j].title==='大悲咒';
   if(chantLine&&!chantBody){chantBody=document.createElement('div');chantBody.className='continuous-chant';article.append(chantBody)}
-  const row=document.createElement(chantLine?'span':'p');row.dataset.index=j;const parts=lines[j].text.split('　');
+  const vowLine=lines[j].title==='發願';
+  if(vowLine){
+   const paragraph=lines[j].paragraph, group=paragraph===0?0:paragraph<=10?1:2;
+   if(group!==vowGroup){
+    vowGroup=group;vowBody=document.createElement('p');vowBody.className='continuous-vow';
+    vowBody.dataset.group=String(group);article.append(vowBody);
+   }
+  }
+  const row=document.createElement(chantLine||vowLine?'span':'p');row.dataset.index=j;const parts=lines[j].text.split('　');
   parts.forEach((part,k)=>{
    if(k){const gap=document.createElement('span');gap.hidden=true;gap.textContent='　';row.append(gap)}
    const phrase=document.createElement('span');phrase.className='stream-phrase';phrase.textContent=part;row.append(phrase);
-  });(chantLine?chantBody:article).append(row);flowRows.push(row);
+  });(chantLine?chantBody:vowLine?vowBody:article).append(row);flowRows.push(row);
  }
  $('prev').hidden=true;$('swipe-finish-tip').hidden=true;$('round-status').hidden=true;$('round-actions').hidden=true;
  if(gated&&r.target===null){$('round-actions').hidden=false;$('round-note').textContent='本次未預設遍數';$('round-repeat').hidden=false;$('round-repeat').textContent='誦完再誦一遍';$('round-continue').textContent='誦完接續定課';}
@@ -113,15 +121,22 @@ function drawFlow(i){
  if(gated)$('flow-count').textContent='大悲咒　第 '+(r.count+1)+' 遍'+(r.target?'／共 '+r.target+' 遍':'');
  article.scrollLeft=0;article.scrollTop=0;
  const el=flowRows.find(el=>+el.dataset.index===i);
- if(el){const a=article.getBoundingClientRect(),b=el.getBoundingClientRect();if(vertical)article.scrollLeft+=b.right-a.right;else article.scrollTop+=b.top-a.top;}
+ if(el){
+  const vow=el.parentElement.classList.contains('continuous-vow');
+  const a=article.getBoundingClientRect(),b=el.getClientRects()[0]??el.getBoundingClientRect();
+  if(vertical)article.scrollLeft+=b.right-a.right;else article.scrollTop+=b.top-a.top;
+  if(vow)flowPin={el,offset:vertical?article.scrollLeft:article.scrollTop};
+ }
  syncFlow();
 }
 function syncFlow(){
  if(!reading||state.settings.group!=='flow'||!flowRows.length)return;
  const article=$('verses'),box=article.getBoundingClientRect(),vertical=state.settings.writing==='vertical';
- const visible=flowRows.filter(el=>{const r=el.getBoundingClientRect();return vertical?r.right>box.left+1&&r.left<box.right-1:r.bottom>box.top+1&&r.top<box.bottom-1});
+ const visible=flowRows.filter(el=>{return [...el.getClientRects()].some(r=>vertical?r.right>box.left+1&&r.left<box.right-1:r.bottom>box.top+1&&r.top<box.bottom-1)});
  if(!visible.length)return;
- const i=Number(visible[0].dataset.index), row=lines[i], start=chantStart();
+ if(flowPin&&Math.abs(flowPin.offset-(vertical?article.scrollLeft:article.scrollTop))>1)flowPin=null;
+ const current=flowPin&&visible.includes(flowPin.el)?flowPin.el:visible[0];
+ const i=Number(current.dataset.index), row=lines[i], start=chantStart();
  let rounds=chant()??(shortReading?shortMemo?.rounds:null);
  if(rounds&&start>=0&&i<=start+flowClaim){flowClaim=Math.min(CHANT_GROUPS,Math.max(flowClaim,+visible.at(-1).dataset.index-start+1));rounds={...rounds,seen:Math.min(flowClaim,(CHANT_GROUPS-1))};}
  if(shortReading){shortPosition=i;shortMemo={...shortMemo,index:i,rounds};rememberShort()}
@@ -158,7 +173,7 @@ function render(){
  const vertical=settings.writing==='vertical', first=vertical?$('next'):$('prev');
  const nav=first.parentElement;if(nav.firstElementChild!==first)nav.insertBefore(first,nav.firstElementChild);
  $('heading').textContent=heading;
- $('rubric').textContent=cue??(heading==='大悲咒'?'八十二句':'');
+ $('rubric').textContent=cue??'';
  $('position').textContent='第 '+(active.step+1)+'／'+steps.length+' 節　·　第 '+(i+1)+' 句';
  renderRail(active.step);
  $('prev').disabled=i===0;$('next').textContent=i===lines.length-1?'確認完成定課':'下一句';

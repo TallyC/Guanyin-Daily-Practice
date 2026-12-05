@@ -276,6 +276,11 @@ main:has(#home:not([hidden]) #daily-pane:not([hidden])),main:has(#reader:not([hi
 #reading-sheet #verses .continuous-chant{display:block;text-align:start;line-height:inherit}
 #reading-sheet #verses .continuous-chant>[data-index]{display:inline-block;max-inline-size:100%;margin-inline-end:.7em;vertical-align:top;letter-spacing:.045em}
 #reading-sheet #verses .continuous-chant .stream-phrase{overflow-wrap:anywhere}
+#reading-sheet #verses.stream .continuous-vow{margin-block-end:.9em}
+#reading-sheet #verses.stream .continuous-vow .stream-phrase{display:inline-block;max-inline-size:100%;white-space:normal;word-break:normal;line-break:strict;text-wrap:pretty}
+#reading-sheet #verses.stream .continuous-vow [hidden]+.stream-phrase{margin-inline-start:.35em}
+#reading-sheet #verses.stream .continuous-vow:not([data-group="0"])>[data-index]{margin-inline-end:.65em}
+
 #update-banner[hidden],#update-now[hidden]{display:none}
 .update-banner{display:flex;align-items:center;justify-content:space-between;max-width:24rem;margin:.5rem auto .75rem;padding:.1rem .45rem .1rem .8rem;border:1px solid #8aa1ad6b;border-radius:.55rem;background:#edf1ed;color:#294d5a;font-size:.875rem;gap:.5rem}
 .update-banner button,.update-actions button{min-height:44px;margin:0;background:transparent;color:#294d5a;border:1px solid transparent;border-radius:.4rem}
