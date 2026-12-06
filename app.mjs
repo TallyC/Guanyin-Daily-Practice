@@ -1,6 +1,7 @@
 import {mountUpdater} from './updater.mjs';
 import {roundState,finishChantPage,repeatChant,ROUND_MAX,CHANT_GROUPS} from './chant-rounds.mjs';
 import {dailyPractice} from './daily-practice.mjs';
+import {mountShifu} from './shifu.mjs';
 import {load,save,newSession,advance,finish,exportCSV,merge,importBackup} from './session.mjs';
 import {book,labels} from './ritual.mjs';
 const $=id=>document.getElementById(id);
@@ -532,3 +533,4 @@ $('update-now').onclick=()=>updater.apply();
 $('update-banner-action').onclick=()=>updater.apply();
 $('pause').addEventListener('click',()=>updater.contextChanged());
 render();updater.start();
+mountShifu();
