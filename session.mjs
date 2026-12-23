@@ -1,7 +1,7 @@
 import {ROUND_MAX,validateRound,roundState} from './chant-rounds.mjs';
 // Progress is an independent ledger, not derived from the displayed verse or layout.
 export const STORAGE='guanyin-practice-v1';
-export const fresh=()=>({version:1,settings:{font:23,leading:1.85,group:'flow',art:true,writing:'vertical'},draft:null,history:[]});
+export const fresh=()=>({version:1,settings:{font:25,leading:1.85,para:0.7,group:'flow',art:true,writing:'vertical'},draft:null,history:[]});
 const okID=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(x);
 const date=x=>typeof x==='string'&&x.length===24&&/^[0-9T:.Z-]+$/.test(x)&&Number.isFinite(Date.parse(x));
 export function validate(x){
@@ -10,7 +10,9 @@ export function validate(x){
  if(!Number.isFinite(s.font)||s.font<16||s.font>44||!Number.isFinite(s.leading)||s.leading<1.45||s.leading>2.5||!['flow','line','paragraph','all'].includes(s.group)||typeof s.art!=='boolean')throw Error('閱讀設定不正確');
  const writing=s.writing===undefined?'vertical':s.writing;
  if(!['horizontal','vertical'].includes(writing))throw Error('書寫方向不正確');
- const settings={font:s.font,leading:s.leading,group:s.group,art:s.art,writing};
+ const para=s.para===undefined?0.7:s.para;
+ if(!Number.isFinite(para)||para<0||para>2.5)throw Error('段落間距不正確');
+ const settings={font:s.font,leading:s.leading,para,group:s.group,art:s.art,writing};
  let draft=null;
  if(x.draft!==null){const d=x.draft;if(!d||!okID(d.lesson)||!okID(d.id)||!okID(d.anchor)||!date(d.started))throw Error('尚未完成的進度格式不正確');
   draft={lesson:d.lesson,id:d.id,anchor:d.anchor,started:d.started};

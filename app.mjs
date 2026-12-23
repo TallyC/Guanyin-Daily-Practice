@@ -13,6 +13,13 @@ try{
   if(save(localStorage,next)){state=next;localStorage.setItem('guanyin-stream-v1','1');}
  }
 }catch{}
+try{
+ if(!initial.error&&!localStorage.getItem('guanyin-font-v2')){
+  if(state.settings.font===23){const next={...state,settings:{...state.settings,font:25}};if(save(localStorage,next))state=next;}
+  localStorage.setItem('guanyin-font-v2','1');
+ }
+}catch{}
+let toolsShown=false;
 let pane='landing',bookChosen=false,historyLimit=30,completionVisible=false;
 const picks=new Map();
 let shortReading=false,shortPosition=0,shortMemo=null;
@@ -86,6 +93,7 @@ function layoutRow(target,row,vertical){
 let flowRepeat=false;
 let flowRows=[],flowEnd=0,flowClaim=0,flowPin=null;
 function drawFlow(i){
+ document.body.classList.remove('at-end');
  const article=$('verses'), vertical=state.settings.writing==='vertical';
  const r=chant()??(shortReading?shortMemo?.rounds:null);
  const start=chantStart(),end=lines.findLastIndex(row=>row.title==='大悲咒');
@@ -94,7 +102,7 @@ function drawFlow(i){
  flowEnd=gated?end:lines.length-1;
  flowClaim=r?.seen??0;
  article.className=vertical?'stream vertical':'stream';article.replaceChildren();flowRows=[];flowPin=null;
- article.style.fontSize=state.settings.font+'px';article.style.lineHeight=state.settings.leading;
+ article.style.fontSize=state.settings.font+'px';article.style.lineHeight=state.settings.leading;article.style.setProperty('--para',state.settings.para+'em');
  article.style.setProperty('--expanded',Math.max(36,state.settings.font+8)+'px');
  let chantBody,vowBody,vowGroup;
  for(let j=first;j<=flowEnd;j++){
@@ -143,16 +151,22 @@ function syncFlow(){
  if(shortReading){shortPosition=i;shortMemo={...shortMemo,index:i,rounds};rememberShort()}
  else if(index()!==i||rounds&&rounds.seen!==chant()?.seen)commit({...state,draft:{...state.draft,anchor:row.id,...(rounds?{rounds}:{})}});
  $('toc').value=String(row.step);$('heading').textContent=row.title.split('・')[0];$('position').textContent='第 '+(row.step+1)+'／'+steps.length+' 節';renderRail(row.step);
- $('next').disabled=+visible.at(-1).dataset.index!==flowEnd;
+ $('next').disabled=+visible.at(-1).dataset.index!==flowEnd;document.body.classList.toggle('at-end',!$('next').disabled);
  for(const id of ['round-repeat','round-continue'])$(id).disabled=$('next').disabled;
 }
 $('verses').addEventListener('scroll',syncFlow,{passive:true});
+// Fade the left edge only while more vertical text waits beyond it, so a column cut by the screen edge reads as "continues".
+const edge=()=>{const v=$('verses');v.classList.toggle('more-left',v.classList.contains('vertical')&&v.scrollWidth-v.clientWidth+v.scrollLeft>4)};
+$('verses').addEventListener('scroll',edge,{passive:true});new ResizeObserver(edge).observe($('verses'));new MutationObserver(edge).observe($('verses'),{childList:true});
 $('pick-all').onclick=()=>{const all=steps.flatMap(([name],i)=>name==='迴向偈'?[]:[i]);picks.set(selected,new Set(picks.get(selected)?.size===all.length?[]:all));renderOverview()};
 function render(){
  const settings=state.settings;
- for(const k of ['font','leading','group','writing'])$(k).value=settings[k];
+ for(const k of ['font','leading','para','group','writing'])$(k).value=settings[k];
+ for(const [k,unit] of [['font','px'],['leading',''],['para','em']])$(k+'-value').textContent=settings[k]+unit;
  $('illustration').checked=settings.art;$('art').hidden=!settings.art;
  $('home').hidden=reading;$('reader').hidden=!reading;
+ if(!reading)toolsShown=false;
+ document.body.classList.toggle('calm',reading&&!toolsShown);
  $('landing').hidden=pane!=='landing';
  $('daily-pane').hidden=pane!=='daily';
  $('history-pane').hidden=pane!=='history';
@@ -185,7 +199,7 @@ function render(){
  const paged=settings.group==='paragraph';
  $('prev').textContent=paged?'上一頁':'上一句';
  $('prev').disabled=paged?bounds.start===0:i===0;
- const atEnd=lastView(i);
+ const atEnd=lastView(i);document.body.classList.toggle('at-end',atEnd);
  $('next').textContent=atEnd?'確認完成定課':paged?'下一頁':'下一句';
  $('next').disabled=false;
  const round=chant(), inChant=!!round&&heading==='大悲咒', waiting=inChant&&round.choice;
@@ -208,7 +222,7 @@ function render(){
    :atEnd?'誦完後向'+forwardDirection+'滑一下，即可完成。'
    :lastChantPage?'誦完這遍後向'+forwardDirection+'滑，即可記一遍。'
    :'向'+forwardDirection+'滑'+(paged?'到下一頁':'到下一句')+'。';
- const article=$('verses');article.classList.toggle('vertical',vertical);article.classList.toggle('dharani-reader',selected==='compassion');article.classList.toggle('verse-spread',vertical);article.replaceChildren();article.style.setProperty('--expanded',Math.max(36,settings.font+8)+'px');article.style.fontSize=settings.font+'px';article.style.lineHeight=settings.leading;
+ const article=$('verses');article.classList.toggle('vertical',vertical);article.classList.toggle('dharani-reader',selected==='compassion');article.classList.toggle('verse-spread',vertical);article.replaceChildren();article.style.setProperty('--expanded',Math.max(36,settings.font+8)+'px');article.style.fontSize=settings.font+'px';article.style.lineHeight=settings.leading;article.style.setProperty('--para',settings.para+'em');
  let previous=null;
  for(const [j,row] of lines.entries()){
 
@@ -435,13 +449,14 @@ $('home-tools').addEventListener('toggle',()=>{$('settings-entry').setAttribute(
 const paragraphs=()=>lines.map((r,i)=>r.id.endsWith('-l0')?i:-1).filter(i=>i>=0);
 $('back').onclick=()=>move(paragraphs().filter(i=>i<index()).at(-1));
 $('forward').onclick=()=>move(paragraphs().find(i=>i>index()));
-for(const k of ['font','leading','group','writing','illustration'])$(k).onchange=()=>{
+for(const [k,unit] of [['font','px'],['leading',''],['para','em']])$(k).addEventListener('input',()=>{$(k+'-value').textContent=$(k).value+unit});
+for(const k of ['font','leading','para','group','writing','illustration'])$(k).onchange=()=>{
  let settings={...state.settings,[k==='illustration'?'art':k]:k==='illustration'?$(k).checked:(k==='group'||k==='writing')?$(k).value:Number($(k).value)};
  if(commit({...state,settings}))render()
 };
 function download(name,type,text){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-$('csv').onclick=()=>download('心經定課.csv','text/csv;charset=utf-8',exportCSV(state,labels));
-$('json').onclick=()=>download('心經定課備份.json','application/json',JSON.stringify(state,null,2));
+$('csv').onclick=()=>download('觀音定課紀錄.csv','text/csv;charset=utf-8',exportCSV(state,labels));
+$('json').onclick=()=>download('觀音定課備份.json','application/json',JSON.stringify(state,null,2));
 $('restore').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>6000000)throw Error('備份太大');const imported=importBackup(await file.text());if([imported.draft,...Object.values(imported.paused??{})].some(d=>d&&(!Object.hasOwn(labels,d.lesson)||!book(d.lesson).lines.some(l=>l.id===d.anchor))))throw Error('備份的經本或句子版本不符');if(commit(merge(state,imported))){render();$('status').textContent='已還原備份並合併紀錄。'}}catch(error){$('status').textContent='匯入失敗。'+error.message}finally{e.target.value=''}};
 const recordings={
  heart:{title:'《心經》念誦',id:'5YQBjX8O1Qo',official:'2465'},
@@ -462,6 +477,15 @@ $('film').addEventListener('toggle',()=>{
  fallback.textContent='播放器無法播放？開啟法鼓山原頁';fallback.target='_blank';fallback.rel='noopener noreferrer';
  slot.append(frame,fallback);
 });
+// Reading starts with only the text on screen; a tap on the page brings the tools back.
+const calmSheet=$('reading-sheet'),calmHint=$('calm-hint');
+document.addEventListener('click',e=>{
+ if(!reading||e.target.closest('button,a,input,select,summary,label,[role=button],iframe,dialog,#aa-box'))return;
+ toolsShown=!toolsShown;document.body.classList.toggle('calm',!toolsShown);calmHint.hidden=true;
+});
+const showCalmHint=()=>{let n=0;try{n=+localStorage.getItem('guanyin-calm-hint')||0}catch{}
+ if(n>=3)return;calmHint.hidden=false;setTimeout(()=>{calmHint.hidden=true},3500);try{localStorage.setItem('guanyin-calm-hint',String(n+1))}catch{}};
+new MutationObserver(()=>{if(!$('reader').hidden&&document.body.classList.contains('calm'))showCalmHint()}).observe($('reader'),{attributes:true,attributeFilter:['hidden']});
 function setFocus(enabled){
  document.body.classList.toggle('focused',enabled);
  $('focusMode').setAttribute('aria-pressed',String(enabled));
