@@ -1,4 +1,4 @@
-export const RELEASE='2026.12.22.1';
+export const RELEASE='2026.12.23.1';
 const INTERVAL=60_000;
 
 export function mountUpdater({

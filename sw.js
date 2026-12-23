@@ -1,5 +1,5 @@
 const PREFIX='guanyin-heart-';
-const cache=PREFIX+'2026.12.22.1';
+const cache=PREFIX+'2026.12.23.1';
 const files=['./','./index.html','./app.mjs','./updater.mjs','./daily-practice.mjs','./shifu.mjs','./chant-rounds.mjs','./ritual.mjs','./texts.mjs','./ddm-chant-glyphs.woff','./book.woff','./paper.png','./linen.webp','./sources.txt','./session.mjs','./manifest.webmanifest','./icon-ripple-c-180.png','./icon-ripple-c-192.png','./icon-ripple-c-512.png','./cover-round.webp','./cover-cyanotype-paper.svg','./cover-recitation.woff','./scripture-glyphs.woff','./scripture-glyph-license.txt'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>
  c.addAll(files.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'}))))));

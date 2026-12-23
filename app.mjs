@@ -180,7 +180,7 @@ function render(){
  $('start').hidden=!resumable;
  $('fresh-practice').classList.toggle('primary',!resumable);
  if(!reading&&pane==='history')renderHistory();
- $('count').textContent=labels[selected]+'已完成 '+state.history.filter(h=>h.lesson===selected).length+' 次定課';
+ {const n=k=>state.history.filter(h=>h.lesson===k).length;$('count').textContent='三套定課共完成 '+(n('heart')+n('lotus')+n('compassion'))+' 次（心經 '+n('heart')+'、普門品 '+n('lotus')+'、大悲咒 '+n('compassion')+'）；另持延命十句觀音經 '+n('ten')+' 次。';}
  if(!reading)return;
  const i=index(),active=lines[i];
  const [heading,cue]=active.title.split('・');
@@ -267,6 +267,7 @@ function renderOverview(){
  $('pick-all').textContent=chosen.size===steps.filter(([name])=>name!=='迴向偈').length?'取消全選':'全選';
  const resumeShort=shortMemo?.lesson===selected&&Array.isArray(shortMemo.steps)&&shortMemo.steps.length>0;
  $('start-selection').hidden=chosen.size===0&&!resumeShort;
+ $('fresh-practice').classList.toggle('primary',$('start-selection').hidden&&!(state.draft?.lesson===selected||state.paused?.[selected]));
  $('start-selection').textContent=chosen.size?'開始選段誦讀':'接續選段誦讀';
  const step=lines.find(l=>l.id===remembered?.anchor)?.step??lines[core]?.step??0;
  const list=document.createDocumentFragment();
